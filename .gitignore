@@ -24,6 +24,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Built by `npm run catalogue`; IMDb data may not be republished
+public/movies.json
 imdb_data
 __pycache__
 movies.db
