@@ -4,7 +4,8 @@ import Details from './components/Details.jsx'
 import Filters from './components/Filters.jsx'
 import OneSheet from './components/OneSheet.jsx'
 import { Decided, Film, Start } from './components/Tonight.jsx'
-import { DEFAULT_FILTERS, describeFilters, filterMovies, peopleIn, pickSeveral } from './lib/filters.js'
+import { DEFAULT_FILTERS, describeFilters, filterMovies, liftLimits, peopleIn, pickSeveral } from './lib/filters.js'
+import { EASY } from './lib/moods.js'
 import { readUrl, writeUrl } from './lib/url.js'
 import { readStored, useStored, writeStored } from './lib/useStored.js'
 import { fromEntry, parseImport, toEntry } from './lib/watchlist.js'
@@ -159,7 +160,7 @@ function Chooser({ movies }) {
     startRound(filterMovies(movies, mood.filters), 'filters')
   }
 
-  const surprise = () => chooseMood({ filters: DEFAULT_FILTERS })
+  const surprise = () => chooseMood({ filters: EASY })
 
   // The next film, other than this one.
   const advance = (seenNow) => {
@@ -195,6 +196,12 @@ function Chooser({ movies }) {
     setPickId(trail.at(-1))
     setTrail(trail.slice(0, -1))
     setRejects(Math.max(0, rejects - 1))
+  }
+
+  // The fine-tuning shows every limit it applies, so the hidden ones go when it opens.
+  const toggleTuning = () => {
+    if (!tuning) setFilters(liftLimits)
+    setTuning(!tuning)
   }
 
   const changeMood = () => {
@@ -273,7 +280,7 @@ function Chooser({ movies }) {
     }
   }
 
-  const answered = JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS)
+  const answered = JSON.stringify(liftLimits(filters)) !== JSON.stringify(DEFAULT_FILTERS)
 
   return (
     <>
@@ -313,7 +320,7 @@ function Chooser({ movies }) {
           <Start
             note={note}
             tuning={tuning}
-            onTune={() => setTuning(!tuning)}
+            onTune={toggleTuning}
             summary={answered ? describeFilters(filters, nameOf).join(' · ') : ''}
             onMood={chooseMood}
             onSurprise={surprise}

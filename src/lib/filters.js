@@ -23,11 +23,18 @@ export const DEFAULT_FILTERS = {
   rating: 6,
   fame: null,
   person: '',
+  // Set by the one-tap choices only; opening the fine-tuning lifts them.
+  without: [],
+  since: null,
 }
 
+export const liftLimits = (filters) => ({ ...filters, without: [], since: null })
+
 export function matches(movie, filters) {
-  const { genres, decade, runtime, rating, fame, person } = filters
+  const { genres, decade, runtime, rating, fame, person, without, since } = filters
   if (!genres.every((g) => movie.genres.includes(g))) return false
+  if (without.some((g) => movie.genres.includes(g))) return false
+  if (since !== null && movie.year < since) return false
   if (decade === OLDER) {
     if (movie.year >= OLDER_THAN) return false
   } else if (decade !== null && Math.floor(movie.year / 10) * 10 !== decade) return false

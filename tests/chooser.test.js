@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { selectMovies } from '../scripts/select-movies.mjs'
 import { facts, why } from '../src/lib/describe.js'
-import { DEFAULT_FILTERS, describeFilters, filterMovies, peopleIn, pickSeveral, searchPeople } from '../src/lib/filters.js'
+import { DEFAULT_FILTERS, describeFilters, filterMovies, liftLimits, peopleIn, pickSeveral, searchPeople } from '../src/lib/filters.js'
 import { MOODS } from '../src/lib/moods.js'
 import { cleanFilters, readUrl, writeUrl } from '../src/lib/url.js'
 import { fromEntry, parseImport, toEntry } from '../src/lib/watchlist.js'
@@ -59,7 +59,10 @@ test('people search ignores accents and case', () => {
 })
 
 test('filters survive a shared link', () => {
-  const filters = { genres: ['Sci-Fi'], decade: 1980, runtime: 'mid', rating: 0, fame: 'gems', person: ada.id }
+  const filters = {
+    genres: ['Sci-Fi'], decade: 1980, runtime: 'mid', rating: 0, fame: 'gems', person: ada.id,
+    without: ['Comedy'], since: 1940,
+  }
   const state = { filters, view: 'watchlist' }
   assert.deepEqual(readUrl(writeUrl(state), null), state)
 })
@@ -146,4 +149,19 @@ test('the line under a film says what kind it is and who rates it', () => {
   assert.equal(why(movie('c', { votes: 90_000, rating: 7.1, year: 1954 })), 'A classic · Rated 7.1 by 90K people')
   assert.equal(why({ ...fromEntry({ tconst: 'tt1', primary_title: 'Old' }) }), '')
   assert.equal(facts(movie('d', { year: 2001, runtime: 89, genres: ['Comedy', 'Drama'] })), '2001 · 1h 29m · Comedy, Drama')
+})
+
+test('moods leave out early films and the genres that spoil them', () => {
+  const list = [
+    movie('silent', { genres: ['Horror'], year: 1928 }),
+    movie('spoof', { genres: ['Comedy', 'Horror'] }),
+    movie('scary', { genres: ['Horror'], year: 1940 }),
+    movie('weepy', { genres: ['Drama', 'Romance'] }),
+    movie('tense', { genres: ['Drama', 'Romance', 'Thriller'] }),
+  ]
+  const pick = (label) => filterMovies(list, MOODS.find((m) => m.label === label).filters).map((m) => m.id)
+  assert.deepEqual(pick('Scare me'), ['scary'])
+  assert.deepEqual(pick('A good cry'), ['weepy'])
+  assert.ok(MOODS.every((m) => m.filters.since === 1940))
+  assert.deepEqual(filterMovies(list, liftLimits(MOODS[2].filters)).map((m) => m.id), ['silent', 'spoof', 'scary'])
 })

@@ -4,7 +4,7 @@ Choosing a film shouldn't take longer than watching one. CineMatch shows **one f
 
 ## How it works
 
-1. Tap a **mood** (or **Surprise me**). Each mood answers the questions for you.
+1. Tap a **mood** (or **Surprise me**). Each mood answers the questions for you. They skip films from before 1940, "Scare me" skips comedies and "A good cry" skips thrillers; **Fine-tune** lifts those limits.
 2. You get one film, with a one-line reason it was picked. Press **Watch this** or **Not this**.
 3. After three "Not this" it stops and asks for a different mood, rather than keeping you scrolling.
 4. **Watch this** closes the loop: "Tonight's film. Enjoy the film." It stays that way for the rest of the day.
